@@ -1,0 +1,16 @@
+# OpenSea API Key (from https://opensea.io/developers)
+OPENSEA_API_KEY=your_opensea_api_key_here
+
+# Discord Bot Credentials (from Discord Developer Portal -> Your App)
+DISCORD_APPLICATION_ID=your_discord_application_id_here
+DISCORD_PUBLIC_KEY=your_discord_public_key_here
+DISCORD_BOT_TOKEN=your_discord_bot_token_here
+
+# Discord Thread / Channel ID where alert messages will be posted
+DISCORD_THREAD_ID=your_discord_thread_id_here
+
+# Optional: Discord Guild (Server) ID for instant Slash Command registration during development
+DISCORD_GUILD_ID=your_discord_guild_id_here
+
+# Target OpenSea Collection Slug (can also be configured in wrangler.jsonc vars)
+COLLECTION_SLUG=rare-friends-genesis

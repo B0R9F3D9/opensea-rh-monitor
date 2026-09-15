@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "opensea-monitor-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MONITOR_KV",
+      "id": "3df6bd89a81e4f79aefc713347bb700c",
+      "remote": true,
+    },
+  ],
+  "vars": {
+    "COLLECTION_SLUG": "rare-friends-genesis",
+  },
+}
