@@ -6,6 +6,7 @@ export interface Env {
   DISCORD_APPLICATION_ID: string;
   DISCORD_THREAD_ID: string;
   COLLECTION_SLUG?: string;
+  MAX_SUPPLY?: string;
 }
 
 export interface DropStage {
@@ -29,8 +30,10 @@ export interface CollectionSnapshot {
   contract_address: string | null;
   total_supply: number | null;
   max_supply: number | null;
+  remaining_supply: number | null;
   num_owners: number | null;
   floor_price: number | null;
+  floor_price_symbol: string | null;
   has_active_drop: boolean;
   is_minting: boolean;
   active_stage: DropStage | null;
@@ -68,6 +71,8 @@ export interface OpenSeaDropResponse {
   image_url?: string;
   is_minting?: boolean;
   opensea_url?: string;
+  total_supply?: number;
+  max_supply?: number;
   active_stage?: OpenSeaDropStageRaw | null;
   next_stage?: OpenSeaDropStageRaw | null;
   stages?: OpenSeaDropStageRaw[];
@@ -82,6 +87,9 @@ export interface OpenSeaCollectionResponse {
   project_url?: string;
   discord_url?: string;
   twitter_username?: string;
+  total_supply?: number;
+  unique_item_count?: number;
+  max_supply?: number;
   contracts?: Array<{
     address: string;
     chain: string;

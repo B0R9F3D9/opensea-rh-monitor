@@ -65,7 +65,8 @@ export function normalizeStage(raw: OpenSeaDropStageRaw, fallbackName = 'Stage')
  */
 export async function fetchCollectionSnapshot(
   slug: string,
-  apiKey: string
+  apiKey: string,
+  configuredMaxSupply?: string | number
 ): Promise<CollectionSnapshot> {
   const headers: Record<string, string> = {
     'x-api-key': apiKey,
@@ -165,9 +166,35 @@ export async function fetchCollectionSnapshot(
     null;
 
   const totalSupply =
-    typeof statsData.total_supply === 'number'
+    typeof collectionData.total_supply === 'number'
+      ? collectionData.total_supply
+      : typeof collectionData.unique_item_count === 'number'
+      ? collectionData.unique_item_count
+      : typeof statsData.total_supply === 'number'
       ? statsData.total_supply
+      : typeof dropData?.total_supply === 'number'
+      ? dropData.total_supply
       : null;
+
+  let maxSupply: number | null = null;
+  if (typeof dropData?.max_supply === 'number') {
+    maxSupply = dropData.max_supply;
+  } else if (typeof collectionData.max_supply === 'number') {
+    maxSupply = collectionData.max_supply;
+  } else if (configuredMaxSupply !== undefined && configuredMaxSupply !== null) {
+    const parsed = Number(configuredMaxSupply);
+    if (!isNaN(parsed) && parsed > 0) maxSupply = parsed;
+  } else if (slug === 'rare-friends-genesis') {
+    maxSupply = 1024;
+  }
+
+  const remainingSupply =
+    maxSupply !== null && totalSupply !== null
+      ? Math.max(0, maxSupply - totalSupply)
+      : null;
+
+  const floorPrice = statsData.total?.floor_price ?? null;
+  const floorPriceSymbol = statsData.total?.floor_price_symbol ?? 'ETH';
 
   return {
     slug,
@@ -178,9 +205,11 @@ export async function fetchCollectionSnapshot(
     chain,
     contract_address: contractAddress,
     total_supply: totalSupply,
-    max_supply: null,
+    max_supply: maxSupply,
+    remaining_supply: remainingSupply,
     num_owners: statsData.total?.num_owners ?? null,
-    floor_price: statsData.total?.floor_price ?? null,
+    floor_price: floorPrice,
+    floor_price_symbol: floorPriceSymbol,
     has_active_drop: hasActiveDrop,
     is_minting: Boolean(dropData?.is_minting),
     active_stage: activeStage,

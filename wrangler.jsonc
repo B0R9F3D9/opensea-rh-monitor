@@ -16,5 +16,6 @@
   ],
   "vars": {
     "COLLECTION_SLUG": "rare-friends-genesis",
-  },
+    "MAX_SUPPLY": "1024"
+  }
 }

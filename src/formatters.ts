@@ -96,18 +96,45 @@ export function formatStatusEmbed(
   }
 
   // Общие данные о коллекции
+  const metricsLines: string[] = [];
+
+  if (snapshot.total_supply !== null) {
+    if (snapshot.max_supply !== null) {
+      const pct = ((snapshot.total_supply / snapshot.max_supply) * 100).toFixed(1);
+      metricsLines.push(
+        `• **Сминчено (Total Supply)**: \`${snapshot.total_supply.toLocaleString()} / ${snapshot.max_supply.toLocaleString()}\` (${pct}%)`
+      );
+    } else {
+      metricsLines.push(`• **Сминчено (Total Supply)**: \`${snapshot.total_supply.toLocaleString()}\``);
+    }
+  } else {
+    metricsLines.push(`• **Total Supply**: \`N/A\``);
+  }
+
+  if (snapshot.remaining_supply !== null) {
+    metricsLines.push(`• **Осталось сминтить**: \`${snapshot.remaining_supply.toLocaleString()}\` шт.`);
+  }
+
+  metricsLines.push(`• **Владельцы**: \`${snapshot.num_owners?.toLocaleString() ?? 'N/A'}\``);
+
+  const priceFormatted =
+    snapshot.floor_price !== null
+      ? `${snapshot.floor_price.toLocaleString()} ${snapshot.floor_price_symbol || 'ETH'}`
+      : 'N/A';
+  metricsLines.push(`• **Floor Price**: \`${priceFormatted}\``);
+
+  const contractDisplay = snapshot.contract_address
+    ? `${snapshot.contract_address.slice(0, 6)}...${snapshot.contract_address.slice(-4)}`
+    : 'N/A';
+  metricsLines.push(`• **Сеть / Контракт**: \`${snapshot.chain || 'ethereum'}\` | \`${contractDisplay}\``);
+
   fields.push({
     name: '📊 Метрики коллекции',
-    value: [
-      `• **Total Supply**: \`${snapshot.total_supply ?? 'N/A'}\``,
-      `• **Владельцы**: \`${snapshot.num_owners ?? 'N/A'}\``,
-      `• **Floor Price**: \`${snapshot.floor_price ? `${snapshot.floor_price} ETH` : 'N/A'}\``,
-      `• **Сеть / Контракт**: \`${snapshot.chain || 'ethereum'}\` | \`${snapshot.contract_address ? `${snapshot.contract_address.slice(0, 6)}...${snapshot.contract_address.slice(-4)}` : 'N/A'}\``
-    ].join('\n'),
+    value: metricsLines.join('\n'),
     inline: false
   });
 
-  // Статус минта (SeaDrop)
+  // Стадии минта (SeaDrop)
   if (!snapshot.has_active_drop) {
     fields.push({
       name: '🌊 Drop (SeaDrop)',
@@ -115,20 +142,6 @@ export function formatStatusEmbed(
       inline: false
     });
   } else {
-    fields.push({
-      name: '🚀 Минт прямо сейчас?',
-      value: snapshot.is_minting ? '🟢 **Да, минт идет!**' : '🔴 **Нет, минт не активен**',
-      inline: true
-    });
-
-    if (snapshot.active_stage) {
-      fields.push({
-        name: '🔥 Текущая активная стадия',
-        value: formatStageSummary(snapshot.active_stage),
-        inline: false
-      });
-    }
-
     if (snapshot.next_stage) {
       fields.push({
         name: '⏰ Следующая запланированная стадия',

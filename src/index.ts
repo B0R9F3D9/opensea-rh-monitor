@@ -104,7 +104,7 @@ export async function handleScheduled(env: Env): Promise<void> {
   await env.MONITOR_KV.put('last_checked_at', now);
 
   try {
-    const newSnapshot = await fetchCollectionSnapshot(slug, env.OPENSEA_API_KEY);
+    const newSnapshot = await fetchCollectionSnapshot(slug, env.OPENSEA_API_KEY, env.MAX_SUPPLY);
 
     // Если ранее был отправлен алерт об аварии/сбое - отправляем уведомление о восстановлении
     const hadErrorAlert = await env.MONITOR_KV.get('error_alert_active');

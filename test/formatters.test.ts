@@ -48,6 +48,50 @@ describe('Formatters & Helpers', () => {
     expect(embed.fields.length).toBeGreaterThanOrEqual(2);
   });
 
+  test('formatStatusEmbed корректно выводит остаток сапплая и не содержит удаленных секций', () => {
+    const mockSnap: any = {
+      slug: 'rare-friends-genesis',
+      name: 'Rare Friends Genesis',
+      opensea_url: 'https://opensea.io/collection/rare-friends-genesis',
+      total_supply: 957,
+      max_supply: 1024,
+      remaining_supply: 67,
+      num_owners: 517,
+      floor_price: 6444,
+      floor_price_symbol: 'USDG',
+      chain: 'robinhood',
+      contract_address: '0x116eaa62241751e0c98da43d458600c6c17cd361',
+      has_active_drop: true,
+      is_minting: true,
+      active_stage: {
+        uuid: '1',
+        name: 'Whitelist FCFS',
+        stage_type: 'signed_presale',
+        start_time: '2026-09-14T20:00:20Z',
+        end_time: '2026-09-16T14:00:20Z',
+        price_raw: '0',
+        price_formatted: 'Free',
+        max_per_wallet: '1'
+      },
+      next_stage: null,
+      stages: []
+    };
+
+    const embed = formatStatusEmbed(mockSnap, '2026-09-16T00:00:00Z', null, 'rare-friends-genesis');
+    const fieldNames = embed.fields.map(f => f.name);
+
+    // Проверяем, что удаленные секции отсутствуют
+    expect(fieldNames).not.toContain('🔥 Текущая активная стадия');
+    expect(fieldNames).not.toContain('🚀 Минт прямо сейчас?');
+
+    // Проверяем, что метрики содержат сминчено и остаток
+    const metricsField = embed.fields.find(f => f.name.includes('Метрики коллекции'));
+    expect(metricsField?.value).toContain('957 / 1,024');
+    expect(metricsField?.value).toContain('Осталось сминтить');
+    expect(metricsField?.value).toContain('67');
+    expect(metricsField?.value).toContain('6,444 USDG');
+  });
+
   test('formatErrorAlertEmbed генерирует корректный аварийный Embed с причиной сбоя', () => {
     const embed = formatErrorAlertEmbed('rare-friends-genesis', '429 Rate Limit Exceeded', '2026-09-16T01:00:00Z');
     expect(embed.title).toContain('Сбой опроса OpenSea API');
